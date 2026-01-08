@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>SSE Stream Demo</title>
+    <link href="style.css" rel="stylesheet" />
+</head>
+<body>
+
+    <div class="container">
+        <div class="label">Current Stream Value</div>
+        <div id="current" class="current">-</div>
+
+        <div class="label">Stream History</div>
+        <div id="history" class="history"></div>
+    </div>
+
+    <script>
+        const eventSource = new EventSource("/stream");
+        eventSource.onopen = (event) => {
+            console.log('Connection opened', event);
+        };
+
+        eventSource.onmessage = (event) => {
+            console.log(event);
+        }
+
+        eventSource.onerror = () => {
+            console.log("connection lost, reconnecting...");
+        };
+
+        //  example1
+
+        //  ================
+
+        //eventSource.addEventListener('numbers', number => {
+        //    if (currentEl.textContent !== "-") {
+        //        const item = document.createElement("div");
+        //        item.className = "item";
+        //        item.textContent = number.data;
+        //        historyEl.prepend(item);
+        //    }
+
+        //    currentEl.textContent = number.data;
+        //    currentEl.style.animation = "none";
+        //    currentEl.offsetHeight; // reflow
+        //    currentEl.style.animation = "pop 0.4s ease";
+
+        //    historyEl.scrollTop = 0;
+        //});
+
+        //  ================
+
+        //  example2
+
+        //  ================
+
+        eventSource.addEventListener('numbers', data => {
+            console.log(data)
+            if (currentEl.textContent !== "-") {
+                const item = document.createElement("div");
+                item.className = "item";
+                item.innerHTML = `${event.data} <br> Event Id : ${event.lastEventId}`;
+                historyEl.prepend(item);
+            }
+
+            currentEl.innerHTML = `${event.data} <br> Event Id : ${event.lastEventId}`;
+            currentEl.style.animation = "none";
+            currentEl.offsetHeight; // reflow
+            currentEl.style.animation = "pop 0.4s ease";
+
+            historyEl.scrollTop = 0;
+        });
+
+        //  ================
+
+        const currentEl = document.getElementById("current");
+        const historyEl = document.getElementById("history");
+    </script>
+</body>
+</html>
